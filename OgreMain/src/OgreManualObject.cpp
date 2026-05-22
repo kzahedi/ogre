@@ -560,6 +560,15 @@ ManualObject::ManualObject(const String& name)
         {
             return mShadowRenderables;
         }
+        // YARS patch: guard against detached ManualObject. Ogre's Entity
+        // implicitly hides itself when detached, but ManualObject does not —
+        // so a stale shadow visibility flag plus a detached object crashes
+        // here. Returning the empty list is the same behaviour Entity gets
+        // for free.
+        if (!mParentNode)
+        {
+            return mShadowRenderables;
+        }
 
         // Calculate the object space light details
         Vector4 lightPos = light->getAs4DVector();
